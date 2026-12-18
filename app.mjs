@@ -1,3 +1,7 @@
+import {mode,labels,drawInstrument} from './views.mjs'
+let view='piano',viewPatch,viewIndex=0,currentEntry
+const overlay=new Audio()
+let overlayURL
 
 'use strict'
 const $=id=>document.getElementById(id)
@@ -48,7 +52,7 @@ function landscape(){
 }
 function resize(){
  const r=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1)
- W=r.width;H=r.height;K=Math.min(H*.33,Math.max(85,Math.min(W*.121,196)));Y=H-K;U=W/52
+ W=r.width;H=r.height;K=view==='piano'?Math.min(H*.33,Math.max(85,Math.min(W*.121,196))):Math.min(H*.36,Math.max(130,Math.min(W*.18,210)));Y=H-K;U=W/52
  for(const c of [ctx,sky]){c.canvas.width=Math.round(W*d);c.canvas.height=Math.round(H*d);c.setTransform(d,0,0,d,0,0)}
  $('legend').style.bottom=(K+20)+'px'
  let j=0;list=[]
@@ -66,6 +70,10 @@ function draw(){
  const t=audio.currentTime
  if(t===prev||!W||!piece)return
  prev=t;ctx.clearRect(0,0,W,H)
+ const lines=currentEntry?.lyrics||[]
+ const lyric=lines.find(([a,b])=>t>=a-.08&&t<b+.17)?.[2]||(lines.length&&t<lines[0][0]?'前奏 · '+fmt(lines[0][0])+' 人声进入':'')
+ if($('lyrics').textContent!==lyric)$('lyrics').textContent=lyric
+ if(overlayURL&&!audio.paused&&Math.abs(overlay.currentTime-t)>.15&&t<overlay.duration){overlay.currentTime=t;if(overlay.paused)overlay.play().catch(()=>{})}
  const active=new Map(),top=Math.min(Y*.49,Math.max(78,$('by').getBoundingClientRect().bottom+15)),height=Y-top,px=height/4.7
  ctx.save();ctx.beginPath();ctx.rect(0,top,W,height);ctx.clip()
  for(const [a,b,n,h,v] of piece.notes){
@@ -89,6 +97,8 @@ function draw(){
  }
  ctx.restore()
  for(const m of held.values())if(!m.up)active.set(m.n,1)
+ if(view!=='piano')drawInstrument(ctx,W,H,Y,view,viewPatch,piece.notes,t,label,colors)
+ else {
  ctx.fillStyle='#100f17';ctx.fillRect(0,Y,W,K);ctx.fillStyle='#cb9564';ctx.fillRect(0,Y-2,W,2)
  for(const black of [false,true])for(const {n,b,x,w,h} of list){
    if(b!==black)continue
@@ -107,6 +117,7 @@ function draw(){
  for(const [n,h] of active){
    const k=list[n-21],x=k.x+k.w/2,col=colors[h],radius=Math.max(20,U*1.8),fl=ctx.createRadialGradient(x,Y,0,x,Y,radius)
    fl.addColorStop(0,'#fff');fl.addColorStop(.2,col+'be');fl.addColorStop(1,col+'00');ctx.fillStyle=fl;ctx.fillRect(x-radius,Y-radius,2*radius,2*radius)
+ }
  }
  $('keys').textContent=[...active.keys()].sort((a,b)=>a-b).slice(0,6).map(label).join('  ')
  $('clock').textContent=fmt(t);$('seek').value=t;progress($('seek'))
@@ -134,6 +145,7 @@ $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():docum
 onkeydown=e=>{if($('dialog').open||['SELECT','INPUT'].includes(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle()}else if(e.target.tagName!=='INPUT'&&['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();audio.currentTime=Math.max(0,Math.min(piece.length,audio.currentTime+(e.code==='ArrowLeft'?-5:5)))}}
 let ac
 function keyAt(e){
+ if(view!=='piano')return null
  const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top-Y
  if(y<0)return null
  const all=list.filter(k=>x>=k.x&&x<k.x+k.w&&y<=k.h)
@@ -274,35 +286,72 @@ $('apply').onclick=()=>{
   $('dialog').close()
   showScore(songs[+$('song').value],true,audio.currentTime)
 }
-function showScore(entry,autoplay,position=0){
+function changeView(i,keyboard=false){
+  focus=i
+  const entry=currentEntry
+  selected=viewPatch=patch(score.tracks[i].instrument)
+  view=keyboard?'piano':mode(selected)
+  canvas.setAttribute('aria-label',labels[view]+' · '+selected.zh)
+  const buttons=score.tracks.map((track,j)=>{
+    const p=patch(track.instrument),btn=document.createElement('button')
+    btn.textContent=entry.lyrics?.length&&mode(p)==='voice'?'人声 · 歌词':p.zh
+    btn.title='查看 '+p.zh+' · '+labels[mode(p)]
+    btn.setAttribute('aria-pressed',String(j===focus&&!keyboard))
+    btn.onclick=()=>changeView(j)
+    return btn
+  })
+  const all=document.createElement('button')
+  all.textContent='88 键';all.setAttribute('aria-pressed',String(keyboard))
+  all.onclick=()=>changeView(focus,true)
+  const lab=document.createElement('span');lab.textContent='查看声部'
+  const left=$('parts').scrollLeft
+  $('parts').replaceChildren(lab,...buttons,all)
+  $('parts').scrollLeft=left
   const plan=compile(score)
-  const other=focus===0&&entry.showGuitar
   const on=new Map(),notes=[]
   for(const e of plan.events){
-    if(e.i!==focus&&!(other&&[1,2].includes(e.i)))continue
-    const n=e.data[0],key=e.i+'/'+n
+    if(e.i!==i)continue
+    const n=e.data[0]
     if(n<21||n>108)continue
     if(e.op==='noteOn'){
-      const hand=other?+(e.i===0):+(n>=60)
-      const note=[e.time,e.time+.16,n,hand,e.data[1]]
-      on.set(key,note);notes.push(note)
-    }else if(e.op==='noteOff'&&on.has(key)){
-      on.get(key)[1]=e.time;on.delete(key)
-    }
+      const note=[e.time,e.time+.16,n,+(n>=60),e.data[1]]
+      on.set(n,note);notes.push(note)
+    }else if(e.op==='noteOff'&&on.has(n))on.get(n)[1]=e.time
   }
-  if(entry.hands&&focus===0)for(const [i,n]of notes.entries())n[3]=score.tracks[0].notes[i][4]??n[3]
+  const hands=entry.hands&&i===0&&view==='piano'
+  if(hands)for(const [j,n]of notes.entries())n[3]=score.tracks[0].notes[j][4]??n[3]
+  piece={notes,length:Number.isFinite(audio.duration)?audio.duration:plan.duration+3.2}
+  $('low').textContent=hands?'左手':'低音区'
+  $('high').textContent=hands?'右手':'高音区'
+  $('by').textContent=entry.by+'　/　'+selected.zh+' · '+labels[view]
+  resize()
+}
+function showScore(entry,autoplay,position=0,original=false){
+  currentEntry=entry
+  changeView(focus)
+
   audio.pause();job?.terminate()
   const now=++session
   audio.removeAttribute('src');audio.load()
   if(workerURL)URL.revokeObjectURL(workerURL)
-  piece={notes,length:plan.duration+3.2}
   $('title').textContent=entry.title;document.title='Ensemble · '+entry.title
-  $('low').textContent=other?'吉他':entry.hands?'左手':'低音区'
-  $('high').textContent=other?selected.zh:entry.hands?'右手':'高音区'
   $('by').textContent='正在渲染 · '+selected.zh
   $('seek').max=piece.length;$('end').textContent=fmt(Math.round(piece.length))
   function busy(flag){for(const id of ['go','again','seek'])$(id).disabled=flag}
   busy(true);prev=-1;draw()
+  const ready=()=>{
+    audio.playbackRate=+$('speed').value
+    $('by').textContent=entry.by+'　/　'+viewPatch.zh+' · '+labels[view]
+    audio.currentTime=Math.min(position,piece.length)
+    busy(false);prev=-1;draw();if(autoplay)start()
+  }
+  if(entry.recording==='vocal.mp3'&&original){
+    fetch('./vocal.mp3').then(r=>{if(!r.ok)throw Error('audio');return r.blob()}).then(blob=>{
+      if(now!==session)return
+      workerURL=URL.createObjectURL(blob);audio.src=workerURL;ready()
+    }).catch(()=>{if(now===session)showScore(entry,autoplay,position,false)})
+    return
+  }
   job=new Worker('./worker.mjs',{type:'module'})
   job.onerror=e=>{$('by').textContent=e.message||'无法渲染，请检查音源'}
   job.onmessage=({data})=>{
@@ -310,10 +359,7 @@ function showScore(entry,autoplay,position=0){
     job.terminate()
     if(data.error){$('by').textContent=data.error;return}
     workerURL=URL.createObjectURL(new Blob([data.result],{type:'audio/wav'}))
-    audio.src=workerURL;audio.playbackRate=+$('speed').value
-    $('by').textContent=entry.by+'　/　'+selected.zh
-    audio.currentTime=Math.min(position,plan.duration)
-    busy(false);prev=-1;draw();if(autoplay)start()
+    audio.src=workerURL;ready()
   }
   job.postMessage(score)
 }
@@ -321,7 +367,7 @@ function load(i){
   const playNow=!audio.paused,entry=songs[i]
   score=structuredClone(entry.score)
   focus=0;selected=patch(score.tracks[0].instrument)
-  showScore(entry,playNow)
+  clearOverlay();showScore(entry,playNow,0,true)
 }
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async e=>{
@@ -346,4 +392,28 @@ try{
   }
 }catch{}
 songs.forEach((s,i)=>$('song').add(new Option(s.title,i)))
+
+function clearOverlay(){
+  overlay.pause();overlay.removeAttribute('src')
+  if(overlayURL)URL.revokeObjectURL(overlayURL)
+  overlayURL=null;$('addVoice').textContent='＋人声'
+}
+function follow(){
+  if(!overlayURL)return
+  overlay.currentTime=audio.currentTime;overlay.playbackRate=audio.playbackRate
+  overlay.volume=audio.volume;overlay.muted=audio.muted
+  if(!audio.paused)overlay.play().catch(()=>{})
+}
+$('addVoice').onclick=()=>overlayURL?clearOverlay():$('voiceFile').click()
+$('voiceFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return
+  clearOverlay();overlayURL=URL.createObjectURL(f);overlay.src=overlayURL
+  $('addVoice').textContent='移除人声';e.target.value='';follow()
+}
+audio.addEventListener('play',follow)
+audio.addEventListener('pause',()=>overlay.pause())
+audio.addEventListener('seeked',follow)
+audio.addEventListener('ratechange',follow)
+audio.addEventListener('volumechange',()=>{overlay.volume=audio.volume;overlay.muted=audio.muted})
+audio.addEventListener('loadedmetadata',()=>{if(piece&&Number.isFinite(audio.duration)){piece.length=audio.duration;$('seek').max=piece.length;$('end').textContent=fmt(Math.round(piece.length))}})
 volume();resize();load(0);new ResizeObserver(resize).observe(canvas)

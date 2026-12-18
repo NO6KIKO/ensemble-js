@@ -1,6 +1,16 @@
-# Ensemble JS
+# Ensemble JS · 可视化 + Insert Agent
 
-用 JavaScript 或 JSON 写谱，离线演奏，输出立体声 WAV 和多轨 MIDI。核心引擎不依赖图形界面。附带一个可选的 88 键可视化播放器，可搜索中文或英文乐器名、试听、试弹、替换声部、导入本地 JSON。
+说出你想听的音乐，让 Agent 写谱，用代码调用 479 个音色逐音演奏。你可以边听边看琴键、吉他指板或人声音高线，再让 Agent 调整某个声部的力度、停顿和速度。核心引擎可独立运行，支持导出立体声 WAV 和多轨 MIDI。
+
+### 用 Astra 6.3 试一首
+
+按照下方步骤克隆仓库，在能读写本地文件、运行 Node.js 的编程 Agent 中打开项目。如果你的客户端提供 Astra 6.3，选中它，发出这段指令即可试用。
+
+> 用这个项目写一段 45 秒的原创爵士乐，像深夜最后一班渡船。先让钢琴轻轻弹四小节，再让萨克斯进来，最后只剩低音提琴。参考 example.json 和 tool.json，保存为 my-song.json。运行 `node cli.mjs my-song.json my-song` 导出音频和 MIDI，再运行 `node server.mjs --score my-song.json`，打开终端显示的地址让我看演奏。
+
+点播放，在进度条上方点乐器名就能切换声部，合奏会继续播放。九类视图按乐器家族切换，指板位置仅作示意。点「88 键」可把当前声部映射到键盘。点「＋人声」可同步播放自己的录音。内置人声音色可演奏元音，带歌词的演唱需另备音频。
+
+这里的 Insert Agent 指上述调用方式。模型由你的客户端提供，仓库内没有绑定 Astra 的专用接口。已有乐谱需先转为项目的 JSON 格式。默认端口被占用时，可设置环境变量 `PORT` 后重新启动。
 
 An offline, headless instrument library for JavaScript and AI agents. Write a score, render audio, export MIDI, or watch the notes fall onto an interactive keyboard. The included original demo **Last Ferry** features piano, tenor sax, violin, nylon guitar, acoustic bass, strings and brush drums.
 
