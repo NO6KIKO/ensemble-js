@@ -20,6 +20,13 @@ const variants={'Ukulele':'尤克里里','Mandolin':'曼陀林','12-String Guita
 const family=['键盘','键打','键盘','吉他','贝斯','弓弦','合奏','铜管','簧片','木管','电子','电子','电子','民族','打击','音效']
 const kits=['标准鼓组一','标准鼓组二','标准鼓组三','房间鼓组','强力鼓组','电子鼓组','八零八鼓组','舞曲鼓组','爵士鼓组','刷鼓','交响鼓组','音效鼓组','复古鼓组']
 let kit=0
+// Keep the original group and localized aliases for existing scores and search.
+const families={
+  键盘:'Keyboards',键打:'Mallets',簧片:'Reeds',吉他:'Guitars',贝斯:'Bass',
+  弓弦:'Bowed strings',拨弦:'Plucked strings',鼓类:'Drums',合奏:'Ensembles',
+  人声:'Vocals',铜管:'Brass',木管:'Woodwinds',电子:'Synths',民族:'World',
+  打击:'Percussion',音效:'Sound effects',鼓组:'Drum kits',中国民乐:'Chinese instruments'
+}
 export const instruments=gm.map(p=>{
   let group=p.drums?'鼓组':family[p.program>>3]
   if(!p.drums){
@@ -31,7 +38,7 @@ export const instruments=gm.map(p=>{
   }
   const zh=p.drums?kits[kit++]:variants[p.name]||labels[p.program]+(p.bank?' · '+p.bank:'')
   return {...p,zh,group,source:'GeneralUser GS',hit:group==='打击'||group==='鼓类'}
-}).concat(expansion)
+}).concat(expansion).map(p=>({...p,family:families[p.group]}))
 export const aliases={piano:'Grand Piano',sax:'Tenor Sax',bass:'Acoustic Bass',drums:'Standard 1',strings:'Slow Strings',guitar:'Nylon Guitar',钢琴:'Grand Piano',萨克斯:'Tenor Sax',吉他:'Nylon Guitar',贝斯:'Acoustic Bass',鼓:'Standard 1',民谣吉他:'Steel Guitar',木吉他:'Steel Guitar',古典吉他:'Nylon Guitar',电吉他:'Clean Guitar',竖琴:'Concert Harp',黑管:'Clarinet',大管:'Bassoon',法国号:'Solo French Horn',圆号:'Solo French Horn',笛子:'Dizi',箫:'Xiao',排笛:'Pan Flute',非洲鼓:'Djembe',颤音铁琴:'Vibraphone',手风琴:'Accordion',架子鼓:'Standard 1',施坦威:'Steinway B',雅马哈:'Yamaha Upright',鼓刷:'Brush',卡洪鼓:'Cajon',马林巴琴:'Marimba',大锣:'Tam Tam',琵琶琴:'Pipa'}
 
 

@@ -1,17 +1,17 @@
 // Schematics follow sounding notes. Finger positions are suggestions, not tablature.
 export function mode(p){
  if(p.drums||p.hit)return 'drum'
- if(p.group==='吉他'||p.group==='贝斯'||/Banjo|Shamisen|Sitar|Pipa|Lute|Oud|Ruan|Liuqin|Dombra/i.test(p.name))return 'guitar'
- if(p.group==='弓弦'||/Strings|Fiddle|Orchestra|Erhu|hu$|Khuur/.test(p.name))return 'bow'
- if(p.group==='人声'||/Voice|Vox|Choir|Theremin/.test(p.name))return 'voice'
- if(p.group==='键打')return 'bars'
- if(p.group==='拨弦'||/Guzheng|Guqin|Yangqin|Konghou|Koto|Kalimba|Mbira/.test(p.name))return 'harp'
- if(['木管','铜管','簧片','民族','中国民乐'].includes(p.group))return 'wind'
- if(['电子','音效'].includes(p.group))return 'pads'
+ if(p.family==='Guitars'||p.family==='Bass'||/Banjo|Shamisen|Sitar|Pipa|Lute|Oud|Ruan|Liuqin|Dombra/i.test(p.name))return 'guitar'
+ if(p.family==='Bowed strings'||/Strings|Fiddle|Orchestra|Erhu|hu$|Khuur/.test(p.name))return 'bow'
+ if(p.family==='Vocals'||/Voice|Vox|Choir|Theremin/.test(p.name))return 'voice'
+ if(p.family==='Mallets')return 'bars'
+ if(p.family==='Plucked strings'||/Guzheng|Guqin|Yangqin|Konghou|Koto|Kalimba|Mbira/.test(p.name))return 'harp'
+ if(['Woodwinds','Brass','Reeds','World','Chinese instruments'].includes(p.family))return 'wind'
+ if(['Synths','Sound effects'].includes(p.family))return 'pads'
  return 'piano'
 }
-export const labels={guitar:'拨弦指板',bow:'弓弦指板',drum:'鼓组',voice:'歌声音高',bars:'音条',harp:'琴弦',wind:'管乐音阶',pads:'打击垫',piano:'钢琴'}
-const kit={35:'底鼓',36:'底鼓',37:'边击',38:'军鼓',40:'军鼓',42:'闭镲',44:'脚镲',46:'开镲',49:'强音镲',51:'叮叮镲',45:'低嗵鼓',48:'高嗵鼓',50:'高嗵鼓'}
+export const labels={guitar:'Fretboard',bow:'Fingerboard',drum:'Drum kit',voice:'Vocal pitch',bars:'Mallets',harp:'Strings',wind:'Wind scale',pads:'Pads',piano:'Piano'}
+const kit={35:'Kick',36:'Kick',37:'Rim',38:'Snare',40:'Snare',42:'Hi-hat',44:'Pedal',46:'Open hat',49:'Crash',51:'Ride',45:'Low tom',48:'High tom',50:'High tom'}
 export function drawInstrument(c,w,h,y,type,p,notes,t,fmt,colors){
  const H=h-y,r=Math.min(16,H*.093),gold=colors[1],blue=colors[0]
  const recent=notes.filter(([a,b])=>a<=t&&b>t-.24)
@@ -31,7 +31,7 @@ export function drawInstrument(c,w,h,y,type,p,notes,t,fmt,colors){
  c.save();c.fillStyle=grad;c.fillRect(0,y,w,H)
  line(0,y,w,y,'#e7b36f',2)
  if(type==='guitar'||type==='bow'){
-   const bowed=type==='bow',bass=p.group==='贝斯'
+   const bowed=type==='bow',bass=p.family==='Bass'
    const tune=bowed?(/Erhu|Gaohu|Zhonghu/.test(p.name)?[69,62]:p.name==='Cello'?[57,50,43,36]:p.name==='Viola'?[69,62,55,48]:p.name==='Double Bass'?[43,38,33,28]:[76,69,62,55]):bass?[43,38,33,28]:/Ukulele/.test(p.name)?[69,64,60,67]:[64,59,55,50,45,40]
    const L=Math.max(33,w*.05),R=w-19,step=(H-36)/(tune.length-1),N=w<560?15:22
    const fx=n=>L+(R-L)*(1-2**(-n/16))/(1-2**(-N/16))
@@ -76,7 +76,9 @@ export function drawInstrument(c,w,h,y,type,p,notes,t,fmt,colors){
        if(cym)light(x,z,size*.31,'#ba935f')
      }
      c.shadowBlur=0;text(fmt(n),x,z,lit.has(n)?'#372333':'white',Math.min(size*.71,15))
-     text(p.drums?kit[n]||'MIDI '+n:p.zh,x,h-H*.115,col,Math.min(12,dx/4))
+     const caption=p.drums?kit[n]||'MIDI '+n:p.name
+     const fontSize=Math.min(12,dx*1.55/caption.length)
+     if(fontSize>=9)text(caption,x,h-H*.115,col,fontSize)
    })
  }else if(type==='voice'){
    const near=notes.filter(([a,b])=>b>t-3.5&&a<t+6.5)

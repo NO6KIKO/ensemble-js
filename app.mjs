@@ -71,7 +71,7 @@ function draw(){
  if(t===prev||!W||!piece)return
  prev=t;ctx.clearRect(0,0,W,H)
  const lines=currentEntry?.lyrics||[]
- const lyric=lines.find(([a,b])=>t>=a-.08&&t<b+.17)?.[2]||(lines.length&&t<lines[0][0]?'前奏 · '+fmt(lines[0][0])+' 人声进入':'')
+ const lyric=lines.find(([a,b])=>t>=a-.08&&t<b+.17)?.[2]||(lines.length&&t<lines[0][0]?'Vocals enter at '+fmt(lines[0][0]):'')
  if($('lyrics').textContent!==lyric)$('lyrics').textContent=lyric
  if(overlayURL&&!audio.paused&&Math.abs(overlay.currentTime-t)>.15&&t<overlay.duration){overlay.currentTime=t;if(overlay.paused)overlay.play().catch(()=>{})}
  const active=new Map(),top=Math.min(Y*.49,Math.max(78,$('by').getBoundingClientRect().bottom+15)),height=Y-top,px=height/4.7
@@ -126,10 +126,10 @@ function progress(el){el.style.setProperty('--pos',(100*el.value/el.max)+'%')}
 function frame(){draw();if(!audio.paused)requestAnimationFrame(frame)}
 function status(){
  const run=!audio.paused
- $('go').setAttribute('aria-label',run?'暂停':'播放');$('go').title=(run?'暂停':'播放')+' · 空格'
+ $('go').setAttribute('aria-label',run?'Pause':'Play');$('go').title=(run?'Pause':'Play')+' · Space'
  $('symbol').setAttribute('d',run?'M5 4h5v16H5zM14 4h5v16h-5z':'M7 4L20 12L7 20Z')
 }
-async function start(){try{await audio.play()}catch(e){if(e.name!=='AbortError')$('by').textContent='请点击播放重试'}}
+async function start(){try{await audio.play()}catch(e){if(e.name!=='AbortError')$('by').textContent='Click Play to try again'}}
 function toggle(){if(audio.paused)start();else audio.pause()}
 audio.onplay=()=>{status();frame()};audio.onpause=()=>{status();draw()};audio.onseeked=draw;audio.onended=()=>{status();draw()}
 $('go').onclick=toggle;$('again').onclick=()=>{audio.currentTime=0;start()}
@@ -138,6 +138,8 @@ $('song').onchange=e=>load(+e.target.value);$('speed').onchange=e=>audio.playbac
 $('loop').onclick=()=>{audio.loop=!audio.loop;$('loop').setAttribute('aria-pressed',String(audio.loop))}
 function volume(){
  audio.volume=+$('vol').value;progress($('vol'))
+ const action=audio.muted?'Unmute':'Mute'
+ $('mute').title=action;$('mute').setAttribute('aria-label',action)
  $('waves').setAttribute('d',audio.muted||!audio.volume?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8M19 5q7 7 0 14')
 }
 $('vol').oninput=()=>{audio.muted=false;volume()};$('mute').onclick=()=>{audio.muted=!audio.muted;volume()}
@@ -163,8 +165,8 @@ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=release
 import {SpessaSynthProcessor} from './vendor/core.mjs'
 import {instruments,compile,patch,loadBank,attachBanks} from './ensemble.mjs'
 import ferry from './ferry.mjs'
-const songs=[{title:'末班渡船',by:'原创小样 · 七声部合奏',score:ferry}]
-const timbre=p=>p.source==='Synth'?'合成模拟':p.source==='GeneralUser GS'?'GeneralUser GS':p.source+' 实录'
+const songs=[{title:'Last Ferry',by:'Original composition · Seven tracks',score:ferry}]
+const timbre=p=>p.source==='Synth'?'Synthesized':p.source==='GeneralUser GS'?'GeneralUser GS':p.source+' samples'
 let selected=patch('piano'),job,workerURL,score,focus=0,session=0
 let voices,monitor,previewToken=0
 function ensureAudio(){
@@ -225,29 +227,30 @@ function stopPreview(){
 async function preview(){
   audio.pause();stopPreview()
   const token=previewToken,p=selected
-  $('hint').textContent='准备试听 · '+p.zh
+  $('hint').textContent='Loading preview · '+p.name
   try{
     const synth=await ensureAudio()
     if(token!==previewToken)return
-    const start=p.group==='贝斯'?40:p.low>64?Math.min(p.low+1,82):p.group==='鼓类'&&p.source==='Synth'?44:60
+    const start=p.family==='Bass'?40:p.low>64?Math.min(p.low+1,82):p.family==='Drums'&&p.source==='Synth'?44:60
     const scale=p.drums?[36,42,38,46]:p.hit?[start,start+5,start+10]:[start,start+4,start+7,start+12]
     const clips=scale.map(n=>keySound(synth,p,n))
     const at=ac.currentTime+.01
     previewNotes=clips.map((b,i)=>sound(b,at+.27*i,p.hit?.85:i===3?.94:.29))
-    $('hint').textContent=p.zh+' · '+timbre(p)+' · 已用于键盘试弹'
+    $('hint').textContent=p.name+' · '+timbre(p)+' · Ready to play on the keyboard'
   }catch(error){$('hint').textContent=error.message;voices=null}
 }
 function grid(){
   const q=$('find').value.trim().toLowerCase(),group=$('filter').value
   let exact
   try{exact=patch(q)}catch{}
-  const filtered=instruments.filter(p=>(!group||p.group===group)&&(p===exact||[p.zh,p.name,p.source,p.group].some(x=>x.toLowerCase().includes(q))))
+  const filtered=instruments.filter(p=>(!group||p.family===group)&&(p===exact||[p.zh,p.name,p.source,p.group,p.family].some(x=>x.toLowerCase().includes(q))))
   $('count').textContent=filtered.length+' / '+instruments.length
   const nodes=filtered.map(p=>{
     const btn=document.createElement('button')
     btn.classList.toggle('on',p===selected)
-    btn.dataset.name=p.name;btn.textContent=p.zh
-    for(const item of [p.name,timbre(p)]){const sub=document.createElement('small');sub.textContent=item;btn.append(sub)}
+    btn.dataset.name=p.name;btn.textContent=p.name
+    btn.title=p.name
+    for(const item of [p.family,timbre(p)]){const sub=document.createElement('small');sub.textContent=item;btn.append(sub)}
     btn.onclick=()=>{
       selected=p
       for(const b of $('grid').children)b.classList.toggle('on',b===btn)
@@ -256,30 +259,30 @@ function grid(){
     return btn
   })
   $('grid').replaceChildren(...nodes)
-  if(!nodes.length)$('grid').textContent='没有匹配的音色'
+  if(!nodes.length)$('grid').textContent='No matching sounds'
   $('grid').scrollTop=0
 }
 const target=document.createElement('select')
-target.setAttribute('aria-label','目标声部')
-target.style.maxWidth='30%'
+target.setAttribute('aria-label','Target track')
+target.title='Choose a track to change'
 $('actions').insertBefore(target,$('apply'))
 function updateApply(){
   const part=score.tracks[Number(target.value)]
   $('apply').disabled=!part||patch(part.instrument).drums!==selected.drums
-  $('apply').title=$('apply').disabled?'鼓组只能替换鼓组轨道':'保持音符，替换所选声部的音色'
+  $('apply').title=$('apply').disabled?'Choose a drum kit for a drum track or a pitched sound for a melodic track':'Change the sound and keep the notes'
 }
 target.onchange=updateApply
 $('browse').onclick=()=>{
   $('dialog').showModal()
-  $('hint').textContent=selected.zh+' · 点击音色即可试听'
-  target.replaceChildren(...score.tracks.map((t,i)=>new Option((i+1)+' · '+patch(t.instrument).zh,i)))
+  $('hint').textContent=selected.name+' · Select a sound to preview it'
+  target.replaceChildren(...score.tracks.map((t,i)=>new Option((i+1)+' · '+patch(t.instrument).name,i)))
   target.value=String(focus);updateApply();grid();$('find').focus()
 }
 $('dialog').onclose=stopPreview
 $('close').onclick=()=>$('dialog').close()
 $('preview').onclick=preview
 $('find').oninput=grid;$('filter').onchange=grid
-for(const g of new Set(instruments.map(p=>p.group)))$('filter').add(new Option(g,g))
+for(const g of [...new Set(instruments.map(p=>p.family))].sort())$('filter').add(new Option(g,g))
 $('apply').onclick=()=>{
   focus=Number(target.value)
   score.tracks[focus].instrument=selected.name
@@ -291,19 +294,19 @@ function changeView(i,keyboard=false){
   const entry=currentEntry
   selected=viewPatch=patch(score.tracks[i].instrument)
   view=keyboard?'piano':mode(selected)
-  canvas.setAttribute('aria-label',labels[view]+' · '+selected.zh)
+  canvas.setAttribute('aria-label',labels[view]+' · '+selected.name)
   const buttons=score.tracks.map((track,j)=>{
     const p=patch(track.instrument),btn=document.createElement('button')
-    btn.textContent=entry.lyrics?.length&&mode(p)==='voice'?'人声 · 歌词':p.zh
-    btn.title='查看 '+p.zh+' · '+labels[mode(p)]
+    btn.textContent=entry.lyrics?.length&&mode(p)==='voice'?'Vocals & lyrics':p.name
+    btn.title='Show '+p.name+' · '+labels[mode(p)]
     btn.setAttribute('aria-pressed',String(j===focus&&!keyboard))
     btn.onclick=()=>changeView(j)
     return btn
   })
   const all=document.createElement('button')
-  all.textContent='88 键';all.setAttribute('aria-pressed',String(keyboard))
+  all.textContent='88 keys';all.setAttribute('aria-pressed',String(keyboard))
   all.onclick=()=>changeView(focus,true)
-  const lab=document.createElement('span');lab.textContent='查看声部'
+  const lab=document.createElement('span');lab.textContent='Tracks'
   const left=$('parts').scrollLeft
   $('parts').replaceChildren(lab,...buttons,all)
   $('parts').scrollLeft=left
@@ -321,27 +324,26 @@ function changeView(i,keyboard=false){
   const hands=entry.hands&&i===0&&view==='piano'
   if(hands)for(const [j,n]of notes.entries())n[3]=score.tracks[0].notes[j][4]??n[3]
   piece={notes,length:Number.isFinite(audio.duration)?audio.duration:plan.duration+3.2}
-  $('low').textContent=hands?'左手':'低音区'
-  $('high').textContent=hands?'右手':'高音区'
-  $('by').textContent=entry.by+'　/　'+selected.zh+' · '+labels[view]
+  $('low').textContent=hands?'Left hand':'Lower notes'
+  $('high').textContent=hands?'Right hand':'Higher notes'
+  $('by').textContent=[entry.by,selected.name+' · '+labels[view]].filter(Boolean).join('  /  ')
   resize()
 }
 function showScore(entry,autoplay,position=0,original=false){
   currentEntry=entry
-  changeView(focus)
-
   audio.pause();job?.terminate()
   const now=++session
   audio.removeAttribute('src');audio.load()
+  changeView(focus)
   if(workerURL)URL.revokeObjectURL(workerURL)
   $('title').textContent=entry.title;document.title='Ensemble · '+entry.title
-  $('by').textContent='正在渲染 · '+selected.zh
+  $('by').textContent='Rendering · '+selected.name
   $('seek').max=piece.length;$('end').textContent=fmt(Math.round(piece.length))
   function busy(flag){for(const id of ['go','again','seek'])$(id).disabled=flag}
   busy(true);prev=-1;draw()
   const ready=()=>{
     audio.playbackRate=+$('speed').value
-    $('by').textContent=entry.by+'　/　'+viewPatch.zh+' · '+labels[view]
+    $('by').textContent=[entry.by,viewPatch.name+' · '+labels[view]].filter(Boolean).join('  /  ')
     audio.currentTime=Math.min(position,piece.length)
     busy(false);prev=-1;draw();if(autoplay)start()
   }
@@ -353,7 +355,7 @@ function showScore(entry,autoplay,position=0,original=false){
     return
   }
   job=new Worker('./worker.mjs',{type:'module'})
-  job.onerror=e=>{$('by').textContent=e.message||'无法渲染，请检查音源'}
+  job.onerror=e=>{$('by').textContent=e.message||'Could not render the score. Check the sound banks.'}
   job.onmessage=({data})=>{
     if(now!==session)return
     job.terminate()
@@ -374,13 +376,13 @@ $('file').onchange=async e=>{
   const file=e.target.files[0]
   if(!file)return
   try{
-    if(file.size>2000000)throw Error('乐谱超过 2 MB')
+    if(file.size>2000000)throw Error('Score exceeds 2 MB')
     const data=JSON.parse(await file.text())
     compile(data)
-    songs.push({score:data,title:String(data.title||file.name).slice(0,42),by:'本地 JSON'})
+    songs.push({score:data,title:String(data.title||file.name).slice(0,42),by:'Local score'})
     const i=songs.length-1
     $('song').add(new Option(songs[i].title,i));$('song').value=i;load(i)
-  }catch(err){$('by').textContent='导入失败 · '+err.message}
+  }catch(err){$('by').textContent='Import failed · '+err.message}
   e.target.value=''
 }
 try{
@@ -396,7 +398,8 @@ songs.forEach((s,i)=>$('song').add(new Option(s.title,i)))
 function clearOverlay(){
   overlay.pause();overlay.removeAttribute('src')
   if(overlayURL)URL.revokeObjectURL(overlayURL)
-  overlayURL=null;$('addVoice').textContent='＋人声'
+  overlayURL=null;$('addVoice').textContent='+ Vocals'
+  $('addVoice').title='Add a local vocal recording'
 }
 function follow(){
   if(!overlayURL)return
@@ -408,7 +411,7 @@ $('addVoice').onclick=()=>overlayURL?clearOverlay():$('voiceFile').click()
 $('voiceFile').onchange=e=>{
   const f=e.target.files[0];if(!f)return
   clearOverlay();overlayURL=URL.createObjectURL(f);overlay.src=overlayURL
-  $('addVoice').textContent='移除人声';e.target.value='';follow()
+  $('addVoice').textContent='Remove vocals';$('addVoice').title='Remove the local vocal recording';e.target.value='';follow()
 }
 audio.addEventListener('play',follow)
 audio.addEventListener('pause',()=>overlay.pause())

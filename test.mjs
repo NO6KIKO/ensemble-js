@@ -4,6 +4,9 @@ import {SpessaSynthProcessor,SoundBankLoader} from './vendor/core.mjs'
 import {instruments,pitch,compile,patch,bankURL,attachBanks} from './ensemble.mjs'
 import {perform_score} from './tool.mjs'
 import ferry from './ferry.mjs'
+import {mode,labels} from './views.mjs'
+const views=new Set(instruments.map(mode))
+assert.deepEqual(views,new Set(Object.keys(labels)))
 const bank=readFileSync(bankURL)
 const s=new SpessaSynthProcessor(44100)
 await s.ready
@@ -11,6 +14,9 @@ await attachBanks(s,bank)
 const failed=[]
 for(const x of instruments){
   assert.equal(patch(x.zh).name,x.name)
+  assert.equal(patch(x.name).name,x.name)
+  assert.match(x.family,/^[A-Za-z ]+$/)
+  assert.ok(labels[mode(x)])
   const c=x.drums?9:0
   s.controllerChange(c,0,x.bank);s.controllerChange(c,32,0);s.programChange(c,x.program)
   assert.equal(s.midiChannels[c].preset.name,x.name)
