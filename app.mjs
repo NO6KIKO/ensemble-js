@@ -347,8 +347,8 @@ function showScore(entry,autoplay,position=0,original=false){
     audio.currentTime=Math.min(position,piece.length)
     busy(false);prev=-1;draw();if(autoplay)start()
   }
-  if(entry.recording==='vocal.mp3'&&original){
-    fetch('./vocal.mp3').then(r=>{if(!r.ok)throw Error('audio');return r.blob()}).then(blob=>{
+  if(entry.recording&&original&&/^vocal\d*\.mp3$/.test(entry.recording)){
+    fetch('./'+entry.recording).then(r=>{if(!r.ok)throw Error('audio');return r.blob()}).then(blob=>{
       if(now!==session)return
       workerURL=URL.createObjectURL(blob);audio.src=workerURL;ready()
     }).catch(()=>{if(now===session)showScore(entry,autoplay,position,false)})

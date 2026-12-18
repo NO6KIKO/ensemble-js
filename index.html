@@ -5,7 +5,8 @@
 <title>Ensemble · Instruments</title>
 <style>
 *{box-sizing:border-box} body{margin:0;background:#090a14;color:#faf8f3;font:14px 'Segoe UI','Microsoft YaHei',sans-serif;overflow:hidden;user-select:none}
-main{height:100vh;height:100dvh;display:grid;grid-template-rows:1fr auto;min-height:250px}
+main{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;min-height:250px}
+footer{min-width:0}
 #stage{min-height:0;position:relative;isolation:isolate;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #bg{z-index:-2}#piano{z-index:0}
@@ -103,6 +104,7 @@ button:disabled{cursor:wait;opacity:.5}
   #parts button{padding:5px 9px}
   #lyrics{top:38%;font-size:17px}
   #actions select{flex-basis:100%}
+  #addVoice{max-width:80px;white-space:normal}
 }
 @media(max-height:550px){#lyrics{top:32%;font-size:15px}#by{display:none}}
 </style>

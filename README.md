@@ -75,6 +75,8 @@ writeFileSync('duet.mid',midi(score))
 
 Run `node server.mjs --playlist playlist.json` with a JSON array of entries. Each entry supplies `title`, `by` and a `score` object. Add optional `lyrics` as an array of `[startSeconds, endSeconds, text]` rows. To use a pre-rendered mix for an entry, set its `recording` field to `"vocal.mp3"` and pass `--vocal path/to/mix.mp3`. The server makes the playlist and mix available to local clients while it runs. Changing an instrument renders the score again without the pre-recorded mix.
 
+For multiple mixes, repeat the option in order. For example, `node server.mjs --playlist playlist.json --vocal first.mp3 --vocal second.mp3` makes the two mixes available as `vocal.mp3` and `vocal2.mp3`. Additional mixes use `vocal3.mp3`, `vocal4.mp3` and so on. Only specify files you want local clients to access.
+
 ## License
 
 Original project code and demo are [MIT](LICENSE). SoundFonts and bundled dependencies have [separate terms and credits](THIRD_PARTY.md). See [building the banks](build/README.md).
