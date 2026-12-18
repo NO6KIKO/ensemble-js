@@ -1,0 +1,92 @@
+er2 二胡 Erhu 弓弦 w
+er1 二胡短弓 Erhu Staccato 弓弦 p
+3 巴洛克中音竖笛 Alto Recorder 木管 w
+6 巴洛克低音竖笛 Bass Recorder 木管 w
+8 巴洛克高音竖笛 Soprano Recorder 木管 w
+11 巴洛克次中音竖笛 Tenor Recorder 木管 w
+13 小陶笛 Mini Ocarina 木管 w
+17 颤音陶笛 Ocarina Vibrato 木管 w
+19 教堂管风琴 Chapel Organ 键盘 w
+21 柔音管风琴 Soft Pipe Organ 键盘 w
+25 文艺复兴风琴 Renaissance Organ 键盘 w
+32 布鲁斯口琴 Blues Harmonica 簧片 w
+38 手颤口琴 Hand Vibrato Harp 簧片 w
+47 半音阶口琴 Chromatic Harmonica 簧片 w
+49 迪吉里杜管 Didgeridoo 民族 d
+50 弯颈高音萨克斯 Saxello 簧片 w
+53 次中音萨克斯直音 Tenor Sax Straight 簧片 w
+55 次中音萨克斯颤音 Tenor Sax Vibrato 簧片 w
+56 音乐会竖琴 Concert Harp 拨弦 p
+57 凯尔特竖琴 Folk Harp 拨弦 p
+58 斯特拉姆琴 Strumstick 拨弦 p
+61 越南筝 Dan Tranh 拨弦 p
+62 越南筝摇指 Dan Tranh Tremolo 拨弦 w
+63 越南筝吟揉 Dan Tranh Vibrato 拨弦 p
+67 卡瓦依三角钢琴 Kawai Grand 键盘 k
+70 施坦威B型钢琴 Steinway B 键盘 k
+73 鲁特音栓羽管键琴 Lute Harpsichord 键盘 p
+74 英式羽管键琴 English Harpsi 键盘 p
+78 弗拉芒羽管键琴 Flemish Harpsi 键盘 p
+80 法式羽管键琴 French Harpsi 键盘 p
+82 意式羽管键琴 Italian Harpsi 键盘 p
+85 弓拉诗琴 Bowed Psaltery 弓弦 w
+86 拨奏诗琴 Plucked Psaltery 拨弦 p
+91 奈特立式钢琴 Knight Upright 键盘 k
+93 雅马哈立式钢琴 Yamaha Upright 键盘 k
+99 玻璃杯琴 Musical Glasses 键打 w
+101 肯尼亚拇指琴 Kenya Kalimba 民族 p
+102 坦桑尼亚拇指琴 Tanzania Kalimba 民族 p
+103 马文贝姆比拉 Mbira Mavembe 民族 p
+104 津巴布韦姆比拉 Mbira Nyamaropa 民族 p
+105 莫桑比克拇指琴 Nyunga Nyunga 民族 p
+106 双音铁铃 Twin Agogo 打击 d
+108 铁砧 Anvil 打击 d
+109 巴拉风木琴 Balafon 键打 p
+111 传统槌巴拉风 Traditional Balafon 键打 p
+113 钟树单击 Bell Tree Hit 打击 d
+114 钟树扫奏 Bell Tree Sweep 打击 d
+115 制动鼓 Brake Drum 打击 d
+116 卡巴萨 Cabasa 打击 d
+117 箱鼓 Cajon 鼓类 d
+118 拍手 Handclap 打击 d
+119 对镲 Clash Cymbals 打击 d
+121 响棒 Claves 打击 d
+123 牛铃 Cowbell 打击 d
+124 指镲 Finger Cymbals 打击 d
+125 弹簧片琴 Flexatone 打击 d
+126 乐队钢片钟 Concert Glock 键打 p
+127 大锣 Tam Tam 打击 d
+128 刮葫芦 Guiro 打击 d
+130 尼泊尔手铃 Nepal Hand Bells 打击 d
+131 手持音管 Hand Chimes 键打 p
+132 踩镲 Hi Hat 打击 d
+133 音乐会马林巴 Concert Marimba 键打 p
+134 风铃排 Mark Tree 打击 d
+135 棘轮响器 Ratchet 打击 d
+137 大沙锤 Large Shaker 打击 d
+138 小沙锤 Small Shaker 打击 d
+139 拍板 Slapstick 打击 d
+140 雪橇铃 Sleigh Bells 打击 d
+141 裂缝木鼓 Slit Drum 鼓类 d
+142 弓拉吊镲 Bowed Cymbal 打击 d
+144 手鼓铃 Frame Tambourine 打击 d
+153 三角铁 Triangle 打击 d
+154 管钟实录 Concert Chimes 键打 p
+156 管式钢片钟 Tubular Glock 键打 p
+157 弓拉颤音琴 Bowed Vibes 键打 w
+158 硬槌颤音琴 Hard Vibes 键打 p
+159 软槌颤音琴 Soft Vibes 键打 p
+160 颤响器 Vibraslap 打击 d
+161 木鱼块 Temple Block 打击 d
+163 音乐会木琴 Concert Xylophone 键打 p
+165 海浪鼓 Ocean Drum 鼓类 d
+166 交响大鼓 Symphonic Kick 鼓类 d
+169 邦戈鼓 Bongos 鼓类 d
+170 康加鼓 Conga 鼓类 d
+171 达布卡鼓 Darbuka 鼓类 d
+172 框鼓 Frame Drum 鼓类 d
+179 现代军鼓 Studio Snare 鼓类 d
+182 绳张军鼓 Rope Snare 鼓类 d
+184 军鼓边击 Side Stick 鼓类 d
+188 高音嗵鼓 High Tom 鼓类 d
+191 低音嗵鼓 Low Tom 鼓类 d

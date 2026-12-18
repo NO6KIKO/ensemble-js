@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ensemble · 乐器库</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#090a14;color:#faf8f3;font:14px 'Segoe UI','Microsoft YaHei',sans-serif;overflow:hidden;user-select:none}
+main{height:100vh;height:100dvh;display:grid;grid-template-rows:1fr auto;min-height:250px}
+#stage{min-height:0;position:relative;isolation:isolate;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#bg{z-index:-2}#piano{z-index:0}
+header,.title,.legend{position:absolute;z-index:2;pointer-events:none}
+header{display:flex;justify-content:space-between;align-items:center;width:100%;padding:clamp(14px,3.2vh,34px) 3.5vw}
+.brand{font:22px Georgia,serif;display:flex;align-items:center;gap:12px;letter-spacing:1px}
+.brand svg{color:#f4cf95;width:28px;height:26px}
+nav{display:flex;align-items:center;gap:14px;pointer-events:auto}
+button,select{border:none;font:inherit;color:inherit;cursor:pointer;background:transparent;display:inline-flex;align-items:center;justify-content:center;transition:background .15s;min-height:36px;border-radius:18px;padding:7px 10px}
+button:hover,select:hover{background:#ffffff19}
+button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+select{font-size:13px;padding-left:14px;border:1px solid #ffffff35;background:#10132055;color-scheme:dark}option{background:#141527}
+.title{top:clamp(67px,10vh,135px);width:100%;text-align:center;text-shadow:0 4px 22px #101229}
+h1{font:italic 400 clamp(32px,4.2vw,78px)/1.17 Georgia,'Times New Roman',serif;letter-spacing:-.035em;margin:0}
+#by{font-size:clamp(12px,1.08vw,17px);letter-spacing:2px;margin-top:12px;color:#e1d9e6}
+.legend{left:3.5vw;display:flex;gap:22px;align-items:center;font-size:13px;letter-spacing:1px;text-shadow:0 1px 5px #070819}
+.legend span{display:flex;align-items:center;gap:8px}.legend i{display:block;width:10px;height:10px;border-radius:3px;background:var(--c);box-shadow:0 0 12px var(--c)}
+footer{padding:12px 3.5vw max(env(safe-area-inset-bottom),18px);background:linear-gradient(#151624,#0c0d18);border-top:1px solid #383546;display:flex;flex-direction:column;gap:8px}
+.timeline,.controls,.group{display:flex;align-items:center;gap:16px}
+.timeline{font:12px Consolas,monospace;color:#c2c0cf;letter-spacing:.5px}
+.controls{display:grid;grid-template-columns:1fr auto 1fr}
+.group{gap:10px}.right{justify-content:flex-end}
+input{min-width:0;cursor:pointer;appearance:none;background:transparent;margin:0;height:20px;--pos:0%}
+input::-webkit-slider-runnable-track{height:4px;border-radius:3px;background:linear-gradient(to right,#f6d193 var(--pos),#414153 var(--pos))}
+input::-webkit-slider-thumb{appearance:none;width:12px;height:12px;background:#ffdda6;border-radius:50%;margin-top:-4px}
+input::-moz-range-thumb{background:#ffdda6;border:0;width:12px;height:12px;border-radius:50%}
+input::-moz-range-track{background:#454658;height:4px}input::-moz-range-progress{background:#ffdda6;height:4px}
+#seek{flex:1}#vol{width:min(10vw,114px)}
+#go{width:52px;height:52px;border-radius:50%;background:#f6d29b;color:#1a1522;margin:0 5px;box-shadow:0 0 25px #f9cf8721}#go:hover{background:#ffe4bc}
+#go svg{fill:currentColor;stroke:none;width:26px;height:26px}
+#loop[aria-pressed=true]{color:#ffda98;background:#f0b34921}
+#keys{letter-spacing:.8px;font:14px Consolas,monospace;color:#e2dbea}
+#speed{font:14px 'Segoe UI',sans-serif;border:0;background:transparent;padding:6px}
+@media(max-width:700px){header{padding:14px}.brand{font-size:17px;gap:6px}nav,.group,.controls{gap:3px}nav select{max-width:142px}h1{font-size:clamp(23px,7.6vw,42px)}#keys,#vol{display:none}.title{top:76px}.legend{font-size:11px;gap:12px}footer{padding:8px 12px 12px}.controls button{padding:6px}#go{width:44px;height:44px}#by{letter-spacing:1px}}
+@media(max-height:520px){header{padding:8px 14px}.title{top:14px}h1{font-size:23px}#by,.legend{display:none}footer{gap:0;padding:3px 12px 5px}#go{width:36px;height:36px}.group{gap:3px}}
+@media(max-height:520px) and (max-width:825px){.title{top:48px}h1{font-size:19px}}
+
+#browse{border:1px solid #efcd8e70;color:#ffe3b2;background:#efcd8e12;font-size:13px;padding:7px 15px}
+#song{max-width:20vw}#open{font-size:21px;padding:2px 6px}
+dialog{color:#eeeefb;background:#161729;border:1px solid #454361;border-radius:20px;box-shadow:0 24px 100px #060517c0;width:min(740px,94vw);padding:20px;max-height:91dvh}
+dialog::backdrop{background:#0808198a;backdrop-filter:blur(6px)}
+dialog header{position:static;padding:0 0 12px;pointer-events:auto}
+h2{font-size:19px;margin:0;font-weight:500}#count{font-size:13px;color:#b3aec8;margin-left:12px}
+#close{font-size:24px}#find{height:40px;border-radius:10px;background:#0b0c19;color:white;font:14px inherit;padding:10px;border:1px solid #454361;cursor:text;flex:1;width:0}
+#filter{max-width:34%;border-radius:10px}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;overflow:auto;height:min(45vh,425px);grid-auto-rows:76px;margin:14px 0;align-content:start;scrollbar-width:thin;scrollbar-color:#494862 transparent}
+#grid button{display:block;text-align:left;background:#222439;border:1px solid transparent;border-radius:11px;padding:7px 10px;overflow:hidden}
+#grid button:hover{background:#303250}#grid button.on{background:#383140;border-color:#e6c188;color:#ffda98}
+#grid small,#hint{display:block;color:#afaec7;font-size:12px;line-height:1.55}
+#grid small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#apply{background:#ffda9a;color:#20172c;padding:8px 16px;white-space:nowrap}#apply:disabled{opacity:.45}
+#hint{flex:1}#preview{border:1px solid #686582;white-space:nowrap}
+#actions{gap:9px;justify-content:flex-end}#file{display:none}
+@media(max-width:660px){#grid{grid-template-columns:repeat(2,1fr)}#song{max-width:27vw}#browse{padding:5px 9px}.brand{font-size:0}.brand svg{width:23px}#hint{width:100%;flex-basis:100%}#actions{flex-wrap:wrap}dialog{padding:13px}}
+button:disabled{cursor:wait;opacity:.5}
+</style>
+<main>
+<section id="stage">
+<canvas id="bg" aria-hidden="true"></canvas>
+<header>
+<div class="brand"><svg viewBox="0 0 30 28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M3 11v8M9 6v18M15 2v15M21 8v15M27 11v5"/></svg>Ensemble</div>
+<nav><button id="browse">乐器库</button><select id="song" aria-label="切换曲目"></select><button id="open" title="导入 JSON 乐谱" aria-label="导入 JSON 乐谱">＋</button><input type="file" id="file" accept=".json" hidden>
+<button id="full" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button></nav></header>
+<div class="title"><h1 id="title"></h1><div id="by"></div></div>
+<div class="legend" id="legend"><span><i style="--c:#a4c6ff"></i><b style="font-weight:400" id="low">左手</b></span><span><i style="--c:#ffd498"></i><b style="font-weight:400" id="high">右手</b></span></div>
+<canvas id="piano" aria-label="88 键钢琴，按下琴键可以试弹"></canvas>
+</section>
+<footer>
+<div class="timeline"><span id="clock">00:00</span><input id="seek" type="range" min="0" value="0" step="0.01" aria-label="播放进度"><span id="end">01:21</span></div>
+<div class="controls">
+<div class="group"><button id="mute" aria-label="静音" title="静音"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button><input type="range" id="vol" value=".76" min="0" max="1" step=".01" aria-label="音量"></div>
+<div class="group"><button id="again" title="从头播放" aria-label="从头播放"><svg viewBox="0 0 24 24"><path d="M4 5v14M20 5 8 12l12 7z"/></svg></button>
+<button id="go" aria-label="播放" title="播放 · 空格"><svg viewBox="0 0 24 24"><path id="symbol" d="M7 4L20 12L7 20Z"/></svg></button>
+<button id="loop" title="单曲循环" aria-pressed="false" aria-label="单曲循环"><svg viewBox="0 0 24 24"><path d="M3 11V9a4 4 0 014-4h13l-3-3m3 3-3 3M21 13v2a4 4 0 01-4 4H4l3 3m-3-3 3-3"/></svg></button></div>
+<div class="group right"><span id="keys"></span><select id="speed" aria-label="播放速度"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1.0×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></div>
+</div></footer>
+</main>
+<dialog id="dialog">
+<header><h2>乐器库 <span id="count"></span></h2><button id="close" aria-label="关闭">×</button></header>
+<div class="group"><input type="search" id="find" placeholder="搜索乐器，例如二胡、古筝、Sax" aria-label="搜索乐器"><select id="filter" aria-label="乐器分类"><option value="">全部分类</option></select></div>
+<div id="grid"></div><div id="actions" class="group"><span id="hint" role="status"></span><button id="preview">试听</button><button id="apply">替换声部</button></div>
+</dialog><script type="module" src="./app.mjs"></script></html>

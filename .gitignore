@@ -1,0 +1,10 @@
+node_modules/
+*.wav
+*.mp3
+*.mid
+*.log
+.env*
+build/pcm/
+playlist.json
+private/
+.DS_Store
